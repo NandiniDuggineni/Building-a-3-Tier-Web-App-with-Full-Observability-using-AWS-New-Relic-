@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Toy Store</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f8ff;
+      padding: 20px;
+    }
+    h1 {
+      color: #333366;
+      text-align: center;
+    }
+    #search-box {
+      display: block;
+      margin: 0 auto 20px auto;
+      padding: 10px 15px;
+      width: 300px;
+      font-size: 16px;
+      border: 2px solid #333366;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.3s ease;
+    }
+    #search-box:focus {
+      border-color: #ff6f61;
+    }
+    .toy-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+    }
+    .toy-card {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      width: 180px;
+      padding: 15px;
+      text-align: center;
+      transition: transform 0.2s ease;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+    .toy-card:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+    .toy-card.selected {
+      border-color: #ff6f61;
+      background: #fff0f0;
+    }
+    .toy-image {
+      width: 150px;
+      height: 150px;
+      object-fit: contain;
+      margin-bottom: 10px;
+      border-radius: 8px;
+    }
+    .toy-name {
+      font-weight: bold;
+      color: #222;
+      margin-bottom: 5px;
+      font-size: 1.1em;
+    }
+    .toy-price {
+      color: #006400;
+      font-size: 1em;
+    }
+    #checkout-btn {
+      display: block;
+      margin: 30px auto 10px;
+      padding: 12px 30px;
+      font-size: 18px;
+      background: #ff6f61;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    #checkout-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    #confirmation {
+      text-align: center;
+      margin-top: 20px;
+      font-weight: bold;
+      color: green;
+      font-size: 1.1em;
+    }
+    .error {
+      color: red;
+      text-align: center;
+      margin-top: 30px;
+      font-weight: bold;
+    }
+
+    /* Modal styles */
+    #checkout-modal {
+      display: none; /* hidden by default */
+      position: fixed;
+      z-index: 1000;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+    }
+    #checkout-modal.active {
+      display: flex;
+    }
+    #checkout-form {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    #checkout-form h2 {
+      margin-top: 0;
+      margin-bottom: 15px;
+      color: #333366;
+      text-align: center;
+    }
+    #checkout-form label {
+      display: block;
+      margin: 10px 0 5px;
+      font-weight: 600;
+    }
+    #checkout-form input, #checkout-form textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1.5px solid #ccc;
+      font-size: 16px;
+      outline: none;
+      resize: vertical;
+    }
+    #checkout-form input:focus, #checkout-form textarea:focus {
+      border-color: #ff6f61;
+    }
+    #checkout-form button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 14px;
+      background: #ff6f61;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    #checkout-form button:hover {
+      background: #ff3b2d;
+    }
+    #close-modal {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      font-size: 30px;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>Welcome to the Toy Store</h1>
+
+  <input type="text" id="search-box" placeholder="Search toys by name..." />
+
+  <div id="toy-container" class="toy-list"></div>
+  <button id="checkout-btn" disabled>Checkout</button>
+  <div id="confirmation"></div>
+  <div id="error-message" class="error"></div>
+
+  <!-- Checkout Modal -->
+  <div id="checkout-modal">
+    <div id="checkout-form">
+      <span id="close-modal">&times;</span>
+      <h2>Checkout Details</h2>
+      <form id="orderForm">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" name="name" required />
+
+        <label for="address">Address</label>
+        <textarea id="address" name="address" rows="3" required></textarea>
+
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" name="phone" pattern="[0-9]{10,15}" placeholder="e.g. 1234567890" required />
+
+        <button type="submit">Place Order</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const toyNames = [
+      "Teddy Bear", "Toy Car", "Building Blocks", "Doll", "Action Figure",
+      "Puzzle", "RC Helicopter", "Train Set", "Yo-Yo", "Slinky",
+      "Play-Doh", "Board Game", "Water Gun", "Remote Control Car",
+      "Kite", "Stuffed Rabbit", "Magic Set", "Bubble Maker",
+      "Rubik's Cube", "Trampoline"
+    ];
+
+    const baseUrl = "https://newrelic-toy-store-frontend.s3.eu-west-1.amazonaws.com/toyimage/image";
+
+    const toyImages = {};
+    toyNames.forEach((name, index) => {
+      toyImages[name] = `${baseUrl}${index + 1}.jpeg`;
+    });
+
+    let toys = [];
+    let filteredToys = [];
+    let selectedToyId = null;
+    let selectedToyName = null;
+
+    async function loadToys() {
+      const container = document.getElementById('toy-container');
+      const errorDiv = document.getElementById('error-message');
+      try {
+        const response = await fetch('https://108.129.83.126/toys');
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        toys = await response.json();
+        filteredToys = toys;
+
+        renderToys(filteredToys);
+      } catch (err) {
+        errorDiv.textContent = 'Failed to load toys: ' + err.message;
+      }
+    }
+
+    function renderToys(toysToRender) {
+      const container = document.getElementById('toy-container');
+      if (!toysToRender.length) {
+        container.innerHTML = "<p>No toys found.</p>";
+        return;
+      }
+
+      container.innerHTML = toysToRender.map(toy => `
+        <div class="toy-card" data-id="${toy.id}" data-name="${toy.name}">
+          <img src="${toyImages[toy.name] || 'https://via.placeholder.com/150'}" alt="${toy.name}" class="toy-image" />
+          <div class="toy-name">${toy.name}</div>
+          <div class="toy-price">$${toy.price}</div>
+        </div>
+      `).join('');
+
+      // Add click event for selection
+      document.querySelectorAll('.toy-card').forEach(card => {
+        card.addEventListener('click', () => {
+          // Clear previous selection
+          document.querySelectorAll('.toy-card').forEach(c => c.classList.remove('selected'));
+          card.classList.add('selected');
+          selectedToyId = card.getAttribute('data-id');
+          selectedToyName = card.getAttribute('data-name');
+
+          // Enable checkout button
+          document.getElementById('checkout-btn').disabled = false;
+
+          // Clear previous confirmation
+          document.getElementById('confirmation').textContent = '';
+        });
+      });
+    }
+
+    // Search box handler
+    document.getElementById('search-box').addEventListener('input', (e) => {
+      const searchTerm = e.target.value.toLowerCase();
+
+      filteredToys = toys.filter(toy =>
+        toy.name.toLowerCase().includes(searchTerm)
+      );
+
+      selectedToyId = null;
+      selectedToyName = null;
+      document.getElementById('checkout-btn').disabled = true;
+      document.getElementById('confirmation').textContent = '';
+
+      renderToys(filteredToys);
+    });
+
+    // Show modal on checkout button click
+    document.getElementById('checkout-btn').addEventListener('click', () => {
+      if (!selectedToyId) return;
+      document.getElementById('checkout-modal').classList.add('active');
+    });
+
+    // Close modal
+    document.getElementById('close-modal').addEventListener('click', () => {
+      document.getElementById('checkout-modal').classList.remove('active');
+    });
+
+    // Handle order form submission
+    document.getElementById('orderForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const name = e.target.name.value.trim();
+      const address = e.target.address.value.trim();
+      const phone = e.target.phone.value.trim();
+
+      if (!name || !address || !phone) {
+        alert('Please fill in all fields.');
+        return;
+      }
+
+      try {
+        const response = await fetch('https://108.129.83.126/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            toy_id: selectedToyId,
+            toy_name: selectedToyName,
+            customer_name: name,
+            customer_address: address,
+            customer_phone: phone
+          })
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.status === 'success') {
+          document.getElementById('confirmation').textContent = 
+            `Your order for "${selectedToyName}" is successfully completed. Estimated delivery in 2 business days.`;
+          document.getElementById('confirmation').style.color = 'green';
+
+          // Reset selection and UI
+          document.querySelectorAll('.toy-card').forEach(c => c.classList.remove('selected'));
+          selectedToyId = null;
+          selectedToyName = null;
+          document.getElementById('checkout-btn').disabled = true;
+          e.target.reset();
+          document.getElementById('checkout-modal').classList.remove('active');
+        } else {
+          alert('Checkout failed: ' + (result.message || 'Unknown error'));
+        }
+      } catch (err) {
+        alert('Error during checkout: ' + err.message);
+      }
+    });
+
+    loadToys();
+  </script>
+</body>
+</html>

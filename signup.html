@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign Up - Toy Store</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #43cea2, #185a9d);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+    }
+
+    .signup-container {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 40px 50px;
+      border-radius: 15px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      width: 320px;
+    }
+
+    .signup-container h2 {
+      margin-bottom: 30px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .signup-container label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .signup-container input[type="text"],
+    .signup-container input[type="password"] {
+      width: 100%;
+      padding: 12px 15px;
+      margin-bottom: 25px;
+      border: none;
+      border-radius: 8px;
+      outline: none;
+      font-size: 16px;
+      color: #333;
+    }
+
+    .signup-container input::placeholder {
+      color: #999;
+    }
+
+    .signup-container button {
+      width: 100%;
+      padding: 14px;
+      background: #00c896;
+      border: none;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .signup-container button:hover {
+      background: #009e78;
+    }
+
+    .message {
+      margin-top: 20px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .login-link {
+      text-align: center;
+      margin-top: 25px;
+      font-size: 14px;
+      color: #fff;
+    }
+
+    .login-link a {
+      color: #fff;
+      text-decoration: underline;
+    }
+
+    .login-link a:hover {
+      color: #f0f0f0;
+    }
+  </style>
+</head>
+<body>
+  <div class="signup-container">
+    <h2>Create Account</h2>
+    <form id="signupForm">
+      <label for="username">Username</label>
+      <input type="text" id="username" placeholder="Choose a username" required />
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="Choose a password" required />
+      <button type="submit">Sign Up</button>
+    </form>
+    <div class="message" id="message"></div>
+
+    <div class="login-link">
+      Already have an account? <a href="login.html">Login</a>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('signupForm');
+    const messageDiv = document.getElementById('message');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = form.username.value.trim();
+      const password = form.password.value.trim();
+
+      try {
+        const response = await fetch('https://108.129.83.126/signup', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ username, password })
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          messageDiv.style.color = 'lightgreen';
+          messageDiv.textContent = result.message || 'Signup successful!';
+          setTimeout(() => {
+            window.location.href = 'login.html';
+          }, 1500);
+        } else {
+          messageDiv.style.color = '#ffb3b3';
+          messageDiv.textContent = result.message || 'Signup failed.';
+        }
+      } catch (error) {
+        messageDiv.style.color = '#ffb3b3';
+        messageDiv.textContent = 'Error connecting to server.';
+      }
+    });
+  </script>
+</body>
+</html>

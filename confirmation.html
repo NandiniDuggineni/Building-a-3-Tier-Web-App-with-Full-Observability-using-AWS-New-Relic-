@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Order Confirmation</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f8ff;
+      text-align: center;
+      padding-top: 100px;
+      color: #333;
+    }
+
+    .box {
+      background: #fff;
+      display: inline-block;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    h2 {
+      color: #4CAF50;
+    }
+
+    a {
+      color: #333366;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>🎉 Order Successful!</h2>
+    <p>Your order for <strong id="toy-name"></strong> was successfully completed.</p>
+    <p>Estimated delivery in 2 business days.</p>
+    <a href="index.html">Continue Shopping</a>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const toy = params.get("toy") || "your toy";
+    document.getElementById("toy-name").textContent = toy;
+  </script>
+</body>
+</html>

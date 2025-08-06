@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head><title>Checkout</title></head>
+<body>
+  <h1>Checkout</h1>
+  <form id="checkoutForm">
+    <label>Order Details: <textarea id="orderDetails" required></textarea></label><br>
+    <button type="submit">Checkout</button>
+  </form>
+  <p id="message"></p>
+
+  <script>
+    const API_BASE_URL = 'http://34.245.0.248:5000';
+
+    document.getElementById('checkoutForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const orderDetails = document.getElementById('orderDetails').value;
+
+      const res = await fetch(`${API_BASE_URL}/checkout`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({orderDetails})
+      });
+
+      const data = await res.json();
+      const msg = document.getElementById('message');
+
+      if (res.ok) {
+        msg.textContent = 'Checkout successful!';
+      } else {
+        msg.textContent = 'Checkout failed: ' + (data.message || 'Unknown error');
+      }
+    });
+  </script>
+</body>
+</html>
